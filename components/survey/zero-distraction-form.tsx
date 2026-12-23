@@ -46,6 +46,7 @@ import { AddressAutocomplete, type AddressDetails, type ServiceArea } from "@/co
 import { readCapturedTracking } from "@/components/tracking/tracking-capture"
 import { readGfSid } from "@/lib/tracking"
 import { scoreLead } from "@/lib/lead-scoring"
+import { AgreementLine } from "@/components/agreement-line"
 
 declare global {
   interface Window {
@@ -79,6 +80,8 @@ type Props = {
   disqualifiedPropertyTypes: string[]
   phoneHref: string
   phoneDisplay: string
+  /** Company name in the agreement line (config.companyName). */
+  companyName?: string
 }
 
 // DQ reasons surfaced to the user. Order matters — first match wins on the screen.
@@ -262,7 +265,7 @@ function StepHeader({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPropertyTypes, phoneHref, phoneDisplay }: Props) {
+export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPropertyTypes, phoneHref, phoneDisplay, companyName }: Props) {
   const [step, setStep] = useState(1)
   const TOTAL_STEPS = 8
   const [outsideAreaError, setOutsideAreaError] = useState(false)
@@ -521,6 +524,7 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
         lead_stage: 'early',
         funnel_variant: 'v3-zero-distraction',
         page_url: typeof window !== "undefined" ? window.location.href : "",
+        tcpa_consent: true,
       }
       await fetch("/api/submit", {
         method: "POST",
@@ -853,9 +857,7 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
               }
               onClick={handleContactContinue}
             />
-            <p className="text-xs text-gray-500 text-center px-2">
-              By tapping above you agree to be contacted about your offer. No spam. No obligation.
-            </p>
+            <AgreementLine companyName={companyName} />
           </div>
         </div>
       )}

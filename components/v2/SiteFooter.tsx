@@ -41,7 +41,7 @@ export default function SiteFooter({ companyName, phoneDisplay, phoneHref, marke
 
         <div className="flex justify-center gap-5 flex-wrap mb-4 text-[11px] font-bold uppercase tracking-wider text-white/70">
           <a href="/privacy" className="hover:text-white">Privacy</a>
-          <a href="/terms" className="hover:text-white">Terms</a>
+          <a href="/terms" className="hover:text-white">Terms &amp; Conditions</a>
           <a href="/advertorial" className="hover:text-white">Read Our Story</a>
         </div>
 

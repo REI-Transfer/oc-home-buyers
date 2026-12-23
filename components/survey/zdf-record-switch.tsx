@@ -30,7 +30,7 @@ function inServiceArea(details: AddressDetails, serviceAreas: ServiceArea[]): bo
 }
 
 export function ZeroDistractionFormWithRecordForm({ companyName, ...props }: Props) {
-  if (!RECORD_BRAND.recordForm) return <ZeroDistractionForm {...props} />
+  if (!RECORD_BRAND.recordForm) return <ZeroDistractionForm {...props} companyName={companyName} />
   // This site's phone on the screen-out page (the /v3 form's screen-out page has Call / Text).
   const brand = { ...RECORD_BRAND, companyName: companyName || RECORD_BRAND.companyName, phoneDisplay: props.phoneDisplay, phoneHref: props.phoneHref }
   return (
