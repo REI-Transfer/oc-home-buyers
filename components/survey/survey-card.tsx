@@ -5,6 +5,8 @@ import { Home, ArrowRight, ArrowLeft, Check, XCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { captureTrackingData, getIPAddress, readGfSid } from "@/lib/tracking"
 import { Input } from "@/components/ui/input"
+import { AgreementLine } from "@/components/agreement-line"
+import { SUBMIT_LABEL } from "@/lib/consent"
 import { AddressAutocomplete, type AddressDetails, type ServiceArea } from "./address-autocomplete"
 
 interface SurveyData {
@@ -326,6 +328,7 @@ export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "80000
           meta_value: qualified ? score * 25 : 0,
           gf_sid: readGfSid(),
           ...trackingRef.current,
+          tcpa_consent: true,
         }
         // Submit FIRST; only fire the Meta Pixel on a CONFIRMED successful submit, so a
         // rejected or failed submit can no longer count a phantom Lead in Meta
@@ -390,6 +393,7 @@ export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "80000
         submittedAt: new Date().toISOString(),
         gf_sid: readGfSid(),
         ...trackingRef.current,
+        tcpa_consent: true,
       }
       void fetch('/api/submit', {
         method: 'POST',
@@ -762,12 +766,13 @@ export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "80000
               </span>
             ) : (
               <>
-                {step === totalSteps ? "Get My Cash Offer" : "Continue"}
+                {step === totalSteps ? SUBMIT_LABEL : "Continue"}
                 {step !== totalSteps && <ArrowRight className="ml-2 h-4 w-4" />}
               </>
             )}
           </Button>
         </div>
+        {step === totalSteps && <AgreementLine companyName={companyName} />}
       </div>
     </div>
   )

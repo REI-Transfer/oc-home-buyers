@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 import { recordStep } from "@/lib/record-check"
+import { consentFor, sealConsent } from "@/lib/consent-server"
+import config from "@/lib/config"
 
 // Simple in-memory rate limiter (resets on deploy/restart)
 const submissionLog = new Map<string, { count: number; firstSubmit: number }>()
@@ -74,6 +76,15 @@ export async function POST(request: Request) {
 
     // lead_stage: a property-record post screened out is sent as "disqualified" (same as stage otherwise).
     const payload = { ...data, server_ip: ip, lead_stage: data.lead_stage || stage }
+
+    // Proof of the agreement (lib/consent-server.ts): stamped here, never taken from the browser.
+    // Two-step: made on the early post (contact screen) and carried, sealed, to the complete or
+    // disqualified post, so whichever row the tracker keeps has it.
+    delete payload.consent
+    delete payload.consent_token
+    const consent = consentFor(request, ip, config.companyName, data, stage)
+    if (consent) payload.consent = consent
+    const consentToken = consent && stage === "early" ? sealConsent(consent, data.phone) : undefined
 
     // Webhook routing: same URL for both stages by default; n8n branches on `lead_stage`.
     // Optional override via WEBHOOK_URL_EARLY / WEBHOOK_URL_COMPLETE.
@@ -150,7 +161,7 @@ export async function POST(request: Request) {
       }
     } catch {}
 
-    return NextResponse.json({ success: true, stage, ...rec.response })
+    return NextResponse.json({ success: true, stage, ...rec.response, ...(consentToken ? { consent_token: consentToken } : {}) })
   } catch {
     return NextResponse.json({ success: false }, { status: 500 })
   }
