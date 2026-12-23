@@ -209,6 +209,8 @@ interface SurveyCardProps {
   serviceAreas?: ServiceArea[]
   disqualifiedPropertyTypes?: string[]
   companyName?: string
+  /** Name shown in the agreement line, when the page does not pass companyName. */
+  agreementName?: string
   // Additive seed props for the advertorial sticky-bar -> popup flow.
   // When an address is captured in the sticky bar, we open the modal pre-seeded
   // at step 2 so the user does not have to re-enter the address they already gave.
@@ -217,7 +219,7 @@ interface SurveyCardProps {
   initialStep?: number
 }
 
-export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "8000000000", serviceAreas = [], disqualifiedPropertyTypes = ["mobile-home", "land", "other"], companyName = "REI Survey", initialAddress, initialStep }: SurveyCardProps) {
+export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "8000000000", serviceAreas = [], disqualifiedPropertyTypes = ["mobile-home", "land", "other"], companyName = "REI Survey", agreementName, initialAddress, initialStep }: SurveyCardProps) {
   const [step, setStep] = useState(initialStep && initialStep >= 2 && initialStep <= 7 ? initialStep : 1)
   const [surveyData, setSurveyData] = useState<SurveyData>({
     address: initialAddress ?? "",
@@ -779,7 +781,7 @@ export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "80000
           </Button>
         </div>
         {/* The contact step sends the lead (fireEarlyCapture), so the seller agrees here. */}
-        {step === 3 && <AgreementLine companyName={companyName} />}
+        {step === 3 && <AgreementLine companyName={agreementName ?? companyName} />}
       </div>
     </div>
   )

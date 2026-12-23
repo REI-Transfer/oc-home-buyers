@@ -69,6 +69,7 @@ export default async function V2Page({
           logoUrl={config.logoUrl}
         />
         <Hero
+          companyName={config.companyName}
           marketName={marketName}
           phoneDisplay={config.phoneDisplay}
           phoneHref={config.phoneHref}
