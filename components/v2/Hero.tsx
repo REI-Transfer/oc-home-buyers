@@ -10,6 +10,7 @@ const HERO_BULLETS = [
 ]
 
 interface HeroProps {
+  companyName: string
   marketName: string
   phoneDisplay: string
   phoneHref: string
@@ -24,7 +25,7 @@ interface HeroProps {
   sub: string
 }
 
-export default function Hero({ marketName, phoneDisplay, phoneHref, serviceAreas, h1, sub }: HeroProps) {
+export default function Hero({ companyName, marketName, phoneDisplay, phoneHref, serviceAreas, h1, sub }: HeroProps) {
   return (
     <section className="relative w-full overflow-hidden bg-black">
       <div className="absolute inset-0">
@@ -76,6 +77,7 @@ export default function Hero({ marketName, phoneDisplay, phoneHref, serviceAreas
 
           <div className="lg:col-span-5">
             <QuizCard
+              companyName={companyName}
               marketName={marketName}
               phoneDisplay={phoneDisplay}
               phoneHref={phoneHref}
