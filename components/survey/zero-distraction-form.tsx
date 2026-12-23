@@ -47,6 +47,7 @@ import { readCapturedTracking } from "@/components/tracking/tracking-capture"
 import { readGfSid } from "@/lib/tracking"
 import { scoreLead } from "@/lib/lead-scoring"
 import { AgreementLine } from "@/components/agreement-line"
+import { SUBMIT_LABEL } from "@/lib/consent"
 
 declare global {
   interface Window {
@@ -273,6 +274,8 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
   const [submitError, setSubmitError] = useState("")
   // Early-capture guard — the partial POST after the Contact step fires at most once.
   const earlyFired = useRef(false)
+  // Sealed proof of the agreement from the contact step, sent back with the finished lead (lib/consent-server.ts).
+  const consentTokenRef = useRef<string | undefined>(undefined)
 
   // Qualification flag (same 4 criteria the retired hard-DQ used) — now it only
   // tags the lead for Meta gating; every lead still reaches the CRM.
@@ -467,6 +470,8 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
 
         // Funnel meta
         lead_stage: 'complete',
+        tcpa_consent: true,
+        consent_token: consentTokenRef.current,
         funnel_variant: 'v3-zero-distraction',
         page_url: typeof window !== "undefined" ? window.location.href : "",
       }
@@ -526,11 +531,13 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
         page_url: typeof window !== "undefined" ? window.location.href : "",
         tcpa_consent: true,
       }
-      await fetch("/api/submit", {
+      const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       })
+      const json = await res.json().catch(() => null) as { consent_token?: string } | null
+      if (typeof json?.consent_token === "string") consentTokenRef.current = json.consent_token
     } catch {
       // non-blocking — a failed early capture must never stop the survey
     }
@@ -850,7 +857,7 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
             )}
             <NextButton
               accentColor={accentColor}
-              label="Continue"
+              label={SUBMIT_LABEL}
               disabled={
                 !form.firstName.trim() ||
                 form.phone.replace(/\D/g, "").length < 10

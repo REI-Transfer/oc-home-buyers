@@ -248,6 +248,8 @@ export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "80000
   }, [])
   const [honeypot, setHoneypot] = useState("")
   const earlyFired = useRef(false)
+  // Sealed proof of the agreement from the contact step, sent back with the finished lead (lib/consent-server.ts).
+  const consentTokenRef = useRef<string | undefined>(undefined)
 
   const totalSteps = 8
 
@@ -329,6 +331,7 @@ export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "80000
           gf_sid: readGfSid(),
           ...trackingRef.current,
           tcpa_consent: true,
+          consent_token: consentTokenRef.current,
         }
         // Submit FIRST; only fire the Meta Pixel on a CONFIRMED successful submit, so a
         // rejected or failed submit can no longer count a phantom Lead in Meta
@@ -400,6 +403,9 @@ export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "80000
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
+        .then((r) => r.json() as Promise<{ consent_token?: string }>)
+        .then((j) => { if (typeof j?.consent_token === "string") consentTokenRef.current = j.consent_token })
+        .catch(() => {})
     } catch (e) {
       // non-blocking — a failed early capture must never stop the survey
     }
@@ -766,13 +772,14 @@ export function SurveyCard({ phoneDisplay = "(800) 000-0000", phoneHref = "80000
               </span>
             ) : (
               <>
-                {step === totalSteps ? SUBMIT_LABEL : "Continue"}
-                {step !== totalSteps && <ArrowRight className="ml-2 h-4 w-4" />}
+                {step === 3 || step === totalSteps ? SUBMIT_LABEL : "Continue"}
+                {step !== 3 && step !== totalSteps && <ArrowRight className="ml-2 h-4 w-4" />}
               </>
             )}
           </Button>
         </div>
-        {step === totalSteps && <AgreementLine companyName={companyName} />}
+        {/* The contact step sends the lead (fireEarlyCapture), so the seller agrees here. */}
+        {step === 3 && <AgreementLine companyName={companyName} />}
       </div>
     </div>
   )
